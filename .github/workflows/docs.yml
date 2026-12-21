@@ -54,9 +54,10 @@ jobs:
       
       - name: Build website
         shell: bash
+        working-directory: docs
         run: |
-          ls -l "$GITHUB_WORKSPACE/docs/make_docs.bas"
-          mmbasic "$GITHUB_WORKSPACE/docs/make_docs.bas"
+          ls -l
+          mmbasic make_docs.bas
 
       - name: Upload as artifact
         id: deployment
