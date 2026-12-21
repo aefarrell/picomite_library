@@ -19,7 +19,7 @@ jobs:
 
           # github actions have a temp file env variable $RUNNER_TEMP
           # this is where MMBasic 4 Linux will be installed
-          install_dir="$RUNNER_TEMP/mmb4l"
+          install_dir="$RUNNER_TEMP/mm4l"
           mkdir -p "$install_dir"
 
           # go through the latest releases looking for one we can install
@@ -31,14 +31,14 @@ jobs:
             head -n 1
           )"
 
-          if [[ -z "$m4l_release_url" ]]; then
+          if [[ -z "$mm4l_release_url" ]]; then
             echo "No MMBasic release found" >&2
             exit 1
           fi
 
           # download and unpack
-          curl -fsSL "$m4l_release_url" -o "$install_dir/mmb4l.tgz"
-          tar -xzf "$install_dir/mmb4l.tgz" -C "$install_dir"
+          curl -fsSL "$mm4l_release_url" -o "$install_dir/mm4l.tgz"
+          tar -xzf "$install_dir/mm4l.tgz" -C "$install_dir"
 
           # find the binary
           mmbasic_path="$(find "$install_dir" -type f -name mmbasic -print -quit)"
