@@ -53,10 +53,7 @@ jobs:
           echo "$mmbasic_dir" >> "$GITHUB_PATH"
       
       - name: Build website
-        shell: bash
-        run: |
-          echo $PATH
-          mmbasic docs/make_docs.bas
+        run: mmbasic docs/make_docs.bas
 
       - name: Upload as artifact
         id: deployment
