@@ -49,7 +49,8 @@ jobs:
 
           # make executable and add to the $GITHUB_PATH, this makes it on PATH for later steps
           chmod +x "$mmbasic_path"
-          echo "$install_dir" >> "$GITHUB_PATH"
+          mmbasic_dir="$(dirname "$mmbasic_dir")"
+          echo "$mmbasic_dir" >> "$GITHUB_PATH"
       
       - name: Build website
         shell: bash
