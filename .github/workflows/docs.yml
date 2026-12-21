@@ -12,14 +12,48 @@ jobs:
     runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.14'
-          cache: 'pip'
-      - name: Install dependencies
-        run: pip install -r docs/requirements.txt
-      - name: Build documents
-        run: python docs/make_docs.py
+      - name: Download and set up MMBasic
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # github actions have a temp file env variable $RUNNER_TEMP
+          # this is where MMBasic 4 Linux will be installed
+          install_dir="$RUNNER_TEMP/mmb4l"
+          mkdir -p "$install_dir"
+
+          # go through the latest releases looking for one we can install
+          mm4l_release_url="$(
+            curl -fsSL https://api.github.com/repos/thwill1000/mmb4l/releases/latest |
+            jq -r '.assets[]
+              | select(.name | test("x86_64.*\\.tgz$"))
+              | .browser_download_url' |
+            head -n 1
+          )"
+
+          if [[ -z "$m4l_release_url" ]]; then
+            echo "No MMBasic release found" >&2
+            exit 1
+          fi
+
+          # download and unpack
+          curl -fsSL "$m4l_release_url" -o "$install_dir/mmb4l.tgz"
+          tar -xzf "$install_dir/mmb4l.tgz" -C "$install_dir"
+
+          # find the binary
+          mmbasic_path="$(find "$install_dir" -type f -name mmbasic -print -quit)"
+          if [[ -z "$mmbasic_path" ]]; then
+            echo "Whatever we got wasn't MMBasic" >&2
+            exit 1
+          fi
+
+          # make executable and add to the $GITHUB_PATH, this makes it on PATH for later steps
+          chmod +x "$mmbasic_path"
+          echo "$mmbasic_path" >> "$GITHUB_PATH"
+      
+      - name: Build website
+        run: mmbasic docs/make_docs.bas
+
       - name: Upload as artifact
         id: deployment
         uses: actions/upload-pages-artifact@v3
@@ -27,16 +61,16 @@ jobs:
           path: docs/output/
 
   # Deployment job
-  deploy:
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+#  deploy:
+#    permissions:
+#      pages: write
+#      id-token: write
+#    environment:
+#      name: github-pages
+#      url: ${{ steps.deployment.outputs.page_url }}
+#    runs-on: ubuntu-latest
+#    needs: build
+#    steps:
+#      - name: Deploy to GitHub Pages
+#        id: deployment
+#        uses: actions/deploy-pages@v4
