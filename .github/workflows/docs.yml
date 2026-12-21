@@ -12,6 +12,11 @@ jobs:
     runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v5
+      - name: Install SDL2
+        run: |
+          sudo apt update
+          sudo apt install -y libsdl2-2.0-0
+
       - name: Download and set up MMBasic
         shell: bash
         run: |
@@ -52,6 +57,17 @@ jobs:
           mmbasic_dir="$(dirname "$mmbasic_path")"
           echo "$mmbasic_dir" >> "$GITHUB_PATH"
       
+      - name: Check mmbasic dependencies
+        shell: bash
+        run: |
+          missing_deps=$(ldd "$(command -v mmbasic)" | grep 'not found' || true)
+
+          if [[ -n "$missing" ]]; then
+              echo "Missing dependencies"
+              echo "$missing"
+              exit 1
+          fi 
+
       - name: Build website
         shell: bash
         working-directory: docs
